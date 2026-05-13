@@ -1,0 +1,5 @@
+[12-May-2026 22:00:29 Europe/Berlin] Login DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[12-May-2026 22:00:36 Europe/Berlin] Login DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[12-May-2026 22:02:54 Europe/Berlin] Login DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[13-May-2026 01:28:42 Europe/Berlin] Login DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[13-May-2026 01:28:44 Europe/Berlin] Login DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Panel — HealthBridge</title>
+  <!-- Frontend style link: this HTML page loads the shared CSS from css/style.css. -->
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- External font link: Google Fonts supplies the Sora font used by the CSS. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">🏥</div>
+        <span>HealthBridge</span>
+      </a>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span id="doctor-name" style="color: var(--text-secondary);">Loading...</span>
+        <button onclick="logout()" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container" style="padding: calc(var(--nav-h) + 3rem) 1rem 3rem; max-width: 1200px; margin: 0 auto;">
+
+    <!-- Page Title -->
+    <div style="margin-bottom: 3rem;">
+      <h1>👨‍⚕️ Doctor Panel</h1>
+      <p style="color: var(--text-secondary); margin-top: 0.5rem;">View your appointments and patient information</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 3rem;">
+      
+      <div style="padding: 1.5rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--r-md);">
+        <div style="color: var(--text-secondary); font-size: 0.9rem;">Total Appointments</div>
+        <div style="font-size: 2rem; font-weight: 600; color: var(--primary); margin-top: 0.5rem;" id="total-appts">0</div>
+      </div>
+
+      <div style="padding: 1.5rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--r-md);">
+        <div style="color: var(--text-secondary); font-size: 0.9rem;">Pending</div>
+        <div style="font-size: 2rem; font-weight: 600; color: #ff9800; margin-top: 0.5rem;" id="pending-appts">0</div>
+      </div>
+
+      <div style="padding: 1.5rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--r-md);">
+        <div style="color: var(--text-secondary); font-size: 0.9rem;">Confirmed</div>
+        <div style="font-size: 2rem; font-weight: 600; color: #4caf50; margin-top: 0.5rem;" id="confirmed-appts">0</div>
+      </div>
+
+    </div>
+
+    <!-- Appointments Table -->
+    <div id="doctor-notifications" style="display:none; margin-bottom: 1.5rem;"></div>
+
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden;">
+      
+      <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
+        <h2 style="margin: 0;">📅 Your Appointments</h2>
+      </div>
+
+      <div id="appointments-container" style="padding: 1.5rem;">
+        <p style="color: var(--text-secondary); text-align: center;">Loading appointments...</p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Frontend behavior link: js/script.js handles page logic and fetch calls to PHP. -->
+  <script src="js/common.js"></script>
+  <script>
+    // Doctor Panel Logic
+    document.addEventListener('DOMContentLoaded', async () => {
+      // HTML -> JS -> PHP link: requireServerRole() calls php/current_user.php to verify doctor access.
+      const user = await requireServerRole('doctor', 'login.html');
+      if (!user) return;
+
+      // Show doctor name
+      document.getElementById('doctor-name').textContent = `Welcome, ${user.name}`;
+
+      // Load appointments
+      await loadDoctorAppointments();
+    });
+
+    async function loadDoctorAppointments() {
+      try {
+        // JS -> PHP link: get_doctor_appointments.php returns only this doctor's appointments and notifications.
+        const res = await fetch('php/get_doctor_appointments.php', { credentials: 'same-origin' });
+        const result = await res.json();
+
+        if (!result.success) {
+          showToast(result.message || 'Failed to load appointments', 'error');
+          document.getElementById('appointments-container').innerHTML = 
+            '<p style="color: var(--text-secondary); text-align: center;">No appointments found.</p>';
+          return;
+        }
+
+        const appointments = result.appointments || [];
+        const notifications = result.notifications || [];
+        const container = document.getElementById('appointments-container');
+        const notificationsContainer = document.getElementById('doctor-notifications');
+
+        // Update stats
+        document.getElementById('total-appts').textContent = appointments.length;
+        document.getElementById('pending-appts').textContent = 
+          appointments.filter(a => a.status === 'Pending').length;
+        document.getElementById('confirmed-appts').textContent = 
+          appointments.filter(a => a.status === 'Confirmed').length;
+
+        const pendingBookings = appointments.filter(a => a.status === 'Pending');
+        if (notificationsContainer && (notifications.length || pendingBookings.length)) {
+          const alerts = (notifications.length ? notifications : pendingBookings).slice(0, 5);
+          notificationsContainer.style.display = 'block';
+          notificationsContainer.innerHTML = `
+            <div style="background: rgba(34, 211, 238, 0.08); border: 1px solid var(--primary); border-radius: var(--r-md); padding: 1rem;">
+              <h3 style="margin: 0 0 0.75rem; color: var(--primary); font-size: 1rem;">New Booking Requests</h3>
+              ${alerts.map(item => {
+                const message = item.message || `${item.patient_name} booked ${item.date} at ${item.time}.`;
+                return `<p style="margin: 0.4rem 0; color: var(--text-secondary);">${message}</p>`;
+              }).join('')}
+            </div>
+          `;
+        } else if (notificationsContainer) {
+          notificationsContainer.style.display = 'none';
+        }
+
+        if (appointments.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">No appointments yet.</p>';
+          return;
+        }
+
+        // Build table
+        let html = `
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border);">
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Patient Name</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Date</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Time</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Department</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Status</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Notes</th>
+                  <th style="padding: 1rem; text-align: left; font-weight: 600;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        appointments.forEach(appt => {
+          const statusColor = 
+            appt.status === 'Pending' ? '#ff9800' :
+            appt.status === 'Confirmed' ? '#4caf50' :
+            '#f44336';
+          const actionButtons = appt.status === 'Pending'
+            ? `
+              <button class="btn btn-primary btn-sm" onclick="doctorUpdateAppointment(${appt.id}, 'accept')">Accept</button>
+              <button class="btn btn-danger btn-sm" onclick="doctorUpdateAppointment(${appt.id}, 'reject')">Reject</button>
+            `
+            : '<span style="color:var(--text-muted)">-</span>';
+
+          html += `
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">${appt.patient_name}</td>
+              <td style="padding: 1rem;">${new Date(appt.date).toLocaleDateString()}</td>
+              <td style="padding: 1rem;">${appt.time}</td>
+              <td style="padding: 1rem;">${appt.department}</td>
+              <td style="padding: 1rem;">
+                <span style="padding: 0.5rem 1rem; border-radius: 0.25rem; background: ${statusColor}20; color: ${statusColor}; font-weight: 500; font-size: 0.85rem;">
+                  ${appt.status}
+                </span>
+              </td>
+              <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.9rem;">${appt.notes || '—'}</td>
+              <td style="padding: 1rem;">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap">${actionButtons}</div>
+              </td>
+            </tr>
+          `;
+        });
+
+        html += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        container.innerHTML = html;
+
+      } catch (error) {
+        console.error('Error loading appointments:', error);
+        showToast('Failed to load appointments', 'error');
+        document.getElementById('appointments-container').innerHTML = 
+          '<p style="color: var(--text-secondary); text-align: center;">Error loading data.</p>';
+      }
+    }
+
+    async function doctorUpdateAppointment(id, action) {
+      const label = action === 'accept' ? 'accept' : 'reject';
+      if (!confirm(`Are you sure you want to ${label} this appointment?`)) return;
+
+      try {
+        // JS -> PHP link: doctor_update_appointment.php accepts/rejects an appointment in MySQL.
+        const res = await fetch('php/doctor_update_appointment.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ id, action })
+        });
+        const result = await res.json();
+        if (!result.success) {
+          showToast(result.message || 'Could not update appointment.', 'error');
+          return;
+        }
+        showToast(`Appointment ${result.status}.`, 'success');
+        await loadDoctorAppointments();
+      } catch (error) {
+        showToast('Could not update appointment.', 'error');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('hb_user');
+      // JS -> PHP link: logout.php destroys the PHP session on the server.
+      fetch('php/logout.php');
+      window.location.href = 'login.html';
+    }
+  </script>
+
+</body>
+</html>

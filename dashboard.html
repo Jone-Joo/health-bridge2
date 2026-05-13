@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — HealthBridge</title>
+  <!-- Frontend style link: this HTML page loads the shared CSS from css/style.css. -->
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- External font link: Google Fonts supplies the Sora font used by the CSS. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">🏥</div><span>HealthBridge</span>
+      </a>
+      <div class="nav-row">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="doctors.html">Doctors</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-actions" id="auth-links">
+          <a href="login.html"        class="btn btn-outline btn-sm">Login</a>
+          <a href="login.html#signup" class="btn btn-primary  btn-sm">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <div class="dashboard">
+
+    <!-- ---- SIDEBAR ---- -->
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">👤</div>
+        <!-- These are filled in by initDashboard() in script.js -->
+        <h3 id="dashboard-user-name">Loading…</h3>
+        <p  id="dashboard-user-email"></p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active">📊 Dashboard</a>
+        <a href="appointments.html">📅 Appointments</a>
+      </nav>
+    </aside>
+
+
+    <!-- ---- MAIN CONTENT ---- -->
+    <main class="main-content">
+      <h2>Dashboard Overview</h2>
+
+      <section style="margin-bottom:var(--s8)">
+        <div class="card">
+          <div class="flex-between flex-wrap gap-4">
+            <div>
+              <span class="badge" style="margin-bottom:var(--s3)">Profile</span>
+              <h3 id="dashboard-profile-name" style="font-size:1.15rem;margin-bottom:var(--s2)">Loading...</h3>
+              <p id="dashboard-profile-email" style="color:var(--text-secondary);font-size:0.9rem"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           STATS CARDS
+           Numbers filled in by initDashboard() from localStorage.
+      ======================================================== -->
+      <div class="stats-grid" style="margin-bottom:var(--s8)">
+
+        <div class="stat-card">
+          <h4 id="total-appointments">0</h4>
+          <p>Total Appointments</p>
+        </div>
+
+        <div class="stat-card">
+          <h4>⭐ 4.8</h4>
+          <p>Your Rating</p>
+        </div>
+
+      </div>
+
+
+      <!-- ========================================================
+           UPCOMING APPOINTMENTS
+           Cards injected by initDashboard() in script.js.
+           Shows the next 3 future appointments.
+      ======================================================== -->
+      <section style="margin-bottom:var(--s10)">
+        <div class="flex-between" style="margin-bottom:var(--s5)">
+          <h3 style="font-size:1.1rem">Upcoming Appointments</h3>
+          <a href="appointments.html" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <!-- Content injected here by JS -->
+        <div id="upcoming-appointments"></div>
+      </section>
+
+      <!-- ========================================================
+           DOCTOR MESSAGES
+      ======================================================== -->
+      <section style="margin-bottom:var(--s10)">
+        <div class="flex-between" style="margin-bottom:var(--s5)">
+          <h3 style="font-size:1.1rem">Doctor Messages</h3>
+        </div>
+        <div id="patient-notifications"></div>
+      </section>
+
+
+      <!-- CTA Banner -->
+      <div class="card" style="background:var(--primary-subtle);border-color:var(--border)">
+        <div class="flex-between flex-wrap gap-4">
+          <div>
+            <h3>Need to see a doctor?</h3>
+            <p>Book an appointment with our top specialists today.</p>
+          </div>
+          <a href="appointments.html" class="btn btn-primary">Book Now</a>
+        </div>
+      </div>
+
+    </main><!-- /main-content -->
+  </div><!-- /dashboard -->
+
+  <!-- Frontend behavior link: js/script.js handles page logic and fetch calls to PHP. -->
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+
+</body>
+</html>
